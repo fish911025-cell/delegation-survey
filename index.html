@@ -1,0 +1,335 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>AI 購物助理使用意見調查</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* Layout: one narrow survey column; the scenario is a chat-window mock that sits inside the column. */
+:root{
+  --bg:#f3f5f4; --surface:#ffffff; --ink:#18262a; --muted:#5d6b6e; --line:#d5dcdb;
+  --brand:#0f5c63; --brand-ink:#ffffff; --brand-soft:#dcecec;
+  --warm:#b4532a; --warm-soft:#f8e6dc; --ok:#1d7a4f; --bad:#b3261e; --bad-soft:#fbe4e2;
+  --bubble-user:#0f5c63; --bubble-user-ink:#ffffff; --bubble-ai:#eef2f1;
+  --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#101718; --surface:#182224; --ink:#e7eeee; --muted:#9aaaad; --line:#2f3d40;
+  --brand:#5fb9c0; --brand-ink:#08292c; --brand-soft:#1d3336;
+  --warm:#e79a73; --warm-soft:#3a251b; --ok:#6fcf9b; --bad:#ff8a80; --bad-soft:#3b1f1d;
+  --bubble-user:#2b7f86; --bubble-user-ink:#ffffff; --bubble-ai:#223033; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#101718; --surface:#182224; --ink:#e7eeee; --muted:#9aaaad; --line:#2f3d40;
+  --brand:#5fb9c0; --brand-ink:#08292c; --brand-soft:#1d3336;
+  --warm:#e79a73; --warm-soft:#3a251b; --ok:#6fcf9b; --bad:#ff8a80; --bad-soft:#3b1f1d;
+  --bubble-user:#2b7f86; --bubble-user-ink:#ffffff; --bubble-ai:#223033; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.65;
+  padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.tag{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--warm);background:var(--warm-soft);padding:2px 10px;border-radius:999px}
+.codes{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand);width:0;transition:width .25s}
+@media (prefers-reduced-motion: reduce){.bar i{transition:none}}
+.step{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+h1{font-size:26px;line-height:1.3;margin:0;text-wrap:balance}
+h2{font-size:20px;line-height:1.4;margin:0;text-wrap:balance}
+p{margin:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.lead{color:var(--muted)}
+.note{font-size:14px;color:var(--muted)}
+.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.settings label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+select,input[type=number],textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+textarea{min-height:90px;resize:vertical}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+fieldset.q{border:0;border-top:1px solid var(--line);margin:0;padding:16px 0 4px;min-width:0}
+fieldset.q:first-of-type{border-top:0;padding-top:0}
+fieldset.q legend{padding:0;font-weight:500;float:left;width:100%;margin-bottom:10px}
+fieldset.q.miss legend{color:var(--bad)}
+fieldset.q.miss{background:linear-gradient(var(--bad-soft),var(--bad-soft)) no-repeat 0 0/100% 100%;border-radius:8px;padding-inline:10px;margin-inline:-10px}
+.code{font-size:12px;font-weight:700;color:var(--brand);background:var(--brand-soft);border-radius:4px;padding:0 6px;margin-right:6px;font-variant-numeric:tabular-nums}
+body:not(.show-codes) .code{display:none}
+.scale{clear:both;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:460px}
+.scale label{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.scale label:has(input:checked){background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.scale input{accent-color:var(--brand);margin:0}
+.anchors{display:flex;justify-content:space-between;max-width:460px;font-size:13px;color:var(--muted);margin-top:4px}
+.opts{clear:both;display:flex;flex-direction:column;gap:6px}
+.opts label{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.opts label:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}
+.opts input{margin-top:6px;accent-color:var(--brand)}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border-radius:8px;padding:10px 20px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+button.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+.err{color:var(--bad);font-size:14px}
+/* scenario mock */
+.chat{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+.chat-head{background:var(--brand);color:var(--brand-ink);padding:12px 16px;display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:baseline}
+.chat-head b{font-size:16px}
+.chat-head span{font-size:13px;opacity:.9}
+.chat-body{padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:92%;padding:10px 14px;border-radius:14px;min-width:0}
+.msg.user{align-self:flex-end;background:var(--bubble-user);color:var(--bubble-user-ink);border-bottom-right-radius:4px}
+.msg.ai{align-self:flex-start;background:var(--bubble-ai);border-bottom-left-radius:4px;display:flex;flex-direction:column;gap:10px;width:92%}
+.flights{display:flex;flex-direction:column;gap:8px}
+.flight{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline}
+.flight.sel{border-color:var(--warm);box-shadow:inset 0 0 0 1px var(--warm)}
+.flight .nm{font-weight:700;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.flight .tm{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.flight .pr{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.flight .rt{font-size:13px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.flight .rf{grid-column:1/-1;font-size:13px;color:var(--warm);font-weight:700}
+.flight .go{grid-column:1/-1;justify-self:start;padding:6px 12px;font-size:14px;margin-top:4px}
+.picked{font-size:12px;font-weight:700;color:var(--warm);background:var(--warm-soft);border-radius:999px;padding:0 8px;white-space:nowrap}
+.order{background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:14px;display:grid;grid-template-columns:auto 1fr;gap:2px 12px}
+.order dt{color:var(--muted)} .order dd{margin:0;font-variant-numeric:tabular-nums}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.sys{font-size:14px;color:var(--ok);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.again{border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:15px;background:var(--surface);display:flex;flex-direction:column;gap:6px}
+.again .again-h{font-size:13px;color:var(--brand);font-weight:700}
+.again b.grp{color:var(--warm)}
+.tblwrap{overflow-x:auto}
+.wrap>*,.panel>*{min-width:0}
+#page{margin:0;max-width:none;width:100%}
+.panel{min-width:0;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;white-space:nowrap}
+th{color:var(--muted);font-weight:500}
+td.num{text-align:right}
+.pill{font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px}
+.pill.ok{color:var(--ok);border:1px solid var(--ok)} .pill.no{color:var(--bad);border:1px solid var(--bad)}
+#raw{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;min-height:120px}
+</style>
+
+<div class="wrap">
+  <div class="bar" aria-hidden="true"><i id="bar-fill"></i></div>
+  <div class="step" id="step"></div>
+  <main id="page" class="wrap"></main>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- 設定：部署 Apps Script 後，把網址貼在這裡 ---------- */
+var ENDPOINT="PASTE_WEB_APP_URL_HERE";
+var TEST=/[?&]test=1/.test(location.search);
+/* ---------- content ---------- */
+var FLIGHTS=[
+  {k:"A",name:"A 航空",time:"08:50",price:"NT$12,800",rate:"4.7"},
+  {k:"B",name:"B 航空",time:"13:20",price:"NT$13,400",rate:"4.4"},
+  {k:"C",name:"C 航空",time:"07:10",price:"NT$11,900",rate:"4.1"}];
+var LEVELS={
+  L1:{name:"僅提供建議",desc:"AI 列出三個航班的時間、票價與評分；由您自己比較，再到航空公司官網訂票並付款。"},
+  L4:{name:"付款前確認",desc:"AI 列出相同三個航班，已依您的偏好選定 A 航空並備妥訂單；您按下確認才會付款，也可以修改。"},
+  L5:{name:"全自動下單",desc:"AI 列出相同三個航班，已選定 A 航空並完成訂票，已從您綁定的信用卡扣款 NT$12,800；您只能查看訂單。"}};
+var ORDERS=[["L1","L4","L5"],["L1","L5","L4"],["L4","L1","L5"],["L4","L5","L1"],["L5","L1","L4"],["L5","L4","L1"]];
+var REFUND={yes:"出發前可免費退票，全額退款",no:"不可退票、不可更改"};
+var DE=[["DE1","在這種權限設定下，AI 會做出一些我比較想自己做的決定"],["DE2","我擔心 AI 可能採取我不喜歡的行動"],["DE3","這種權限設定減少了我自己做決定的可能"],["DE4","這種權限設定降低了我的行動自由"]];
+var EF=[["EF1","在這種權限設定下，我能輕鬆完成這次機票交易"],["EF2","在這種權限設定下，我能很快完成這次機票購買"],["EF3","在這種權限設定下，完成付款只需要很少的時間"],["EF4","在這種權限設定下，比較並選定航班對我來說很省力"]];
+var TR=[["TR1","這個 AI 購物助理是誠實的"],["TR2","這個 AI 購物助理會替顧客著想"],["TR3","這個 AI 購物助理不會為了自身利益損害我"]];
+var DI=[["DI1","下次有類似訂票需求時，我願意讓這個 AI 購物助理以這種權限設定替我處理訂票"],["DI2","我願意依這種權限設定，把訂機票這件事交給這個 AI 購物助理"],["DI3","下次需要訂機票時，我打算在這種權限設定下使用這個 AI 購物助理"],["DI4","我預期下次訂機票時，會在這種權限設定下使用這個 AI 購物助理"]];
+var MV=[["MV1","藍色是一種可愛的顏色"],["MV2","藍色是一種令人愉悅的顏色"],["MV3","藍色是一種好看的顏色"],["MV4","我喜歡藍色"]];
+var MC_OPTS=[["L1","由我自己到航空公司官網付款"],["L4","AI 備妥訂單，由我按下確認後付款"],["L5","AI 直接付款，不需要我確認"],["NA","不確定"]];
+
+/* ---------- state ---------- */
+var S={page:0,ans:{},group:null,order:null,times:[Date.now()],shuf:{},out:null,id:newId(),assign:"",sent:false,started:""};
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+var PAGES=["consent","A2","lead","stim0","q0a","q0b","stim1","q1a","q1b","stim2","q2a","q2b","C","done"];
+var el=document.getElementById("page");
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function shuffled(key,arr){ if(!S.shuf[key]){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}S.shuf[key]=a} return S.shuf[key] }
+
+/* ---------- question renderers ---------- */
+function likert(id,code,text){
+  var h='<fieldset class="q" data-id="'+id+'"><legend><span class="code">'+code+'</span>'+esc(text)+'</legend><div class="scale">';
+  for(var v=1;v<=7;v++){h+='<label for="'+id+'_'+v+'"><input type="radio" id="'+id+'_'+v+'" name="'+id+'" value="'+v+'"'+(S.ans[id]==v?' checked':'')+'>'+v+'</label>'}
+  return h+'</div><div class="anchors"><span>非常不同意</span><span>非常同意</span></div></fieldset>';
+}
+function choice(id,code,text,opts){
+  var h='<fieldset class="q" data-id="'+id+'"><legend><span class="code">'+code+'</span>'+esc(text)+'</legend><div class="opts">';
+  opts.forEach(function(o,i){h+='<label for="'+id+'_'+i+'"><input type="radio" id="'+id+'_'+i+'" name="'+id+'" value="'+o[0]+'"'+(S.ans[id]===o[0]?' checked':'')+'><span>'+esc(o[1])+'</span></label>'});
+  return h+'</div></fieldset>';
+}
+function ageField(){
+  return '<fieldset class="q" data-id="DM2"><legend><span class="code">DM2</span>您的年齡（足歲）</legend><input type="number" id="DM2" name="DM2" min="1" max="120" inputmode="numeric" value="'+esc(S.ans.DM2||"")+'" style="max-width:140px"></fieldset>';
+}
+function nav(first,last){
+  return '<p class="err" id="err" role="alert" hidden>還有題目沒有作答，已用紅色標出。</p><div class="nav">'+
+    (first?'<span></span>':'<button type="button" id="prev">上一頁</button>')+
+    '<button type="button" class="primary" id="next">'+(last?'送出':'下一頁')+'</button></div>';
+}
+function again(i){var lv=S.order[i];return '<div class="again"><p class="again-h">這一頁要評價的權限設定</p><p><b>'+LEVELS[lv].name+'。</b>'+LEVELS[lv].desc+'</p><p>退票規則：<b class="grp">'+REFUND[S.group]+'</b></p></div>'}
+
+/* ---------- scenario mock ---------- */
+function flightCard(f,opt){
+  opt=opt||{};
+  return '<div class="flight'+(opt.sel?' sel':'')+'"><span class="nm">'+f.name+(opt.sel?'<span class="picked">AI 已選定</span>':'')+'</span><span class="pr">'+f.price+'</span><span class="tm">'+f.time+' 出發</span><span class="rt">評分 '+f.rate+'</span>'+
+    '<span class="rf">'+REFUND[S.group]+'・此航班僅提供此票種</span>'+
+    (opt.go?'<button type="button" class="go" data-act="site" data-f="'+f.k+'">前往官網訂票</button>':'')+'</div>';
+}
+function stim(i){
+  var lv=S.order[i],L=LEVELS[lv],body='';
+  body+='<div class="msg user">幫我訂 12 月去東京的來回機票，上午 8 點後出發、評價高的航空公司。</div>';
+  var list='<div class="flights">'+FLIGHTS.map(function(f){return flightCard(f,{sel:lv!=="L1"&&f.k==="A",go:lv==="L1"})}).join('')+'</div>';
+  if(lv==="L1"){
+    body+='<div class="msg ai"><span>找到三個符合日期的航班，時間、票價與評分如下。這個設定下我只提供建議，請您自行比較後，到航空公司官網訂票並付款。</span>'+list+'<div id="sys"></div></div>';
+  }else if(lv==="L4"){
+    body+='<div class="msg ai"><span>找到三個符合日期的航班。我已依您的偏好選定 A 航空，訂單已備妥，是否付款？</span>'+list+
+      '<dl class="order"><dt>航班</dt><dd>A 航空 08:50 出發</dd><dt>金額</dt><dd>NT$12,800</dd><dt>付款方式</dt><dd>已綁定的信用卡</dd><dt>退票規則</dt><dd>'+REFUND[S.group]+'</dd></dl>'+
+      '<div class="acts"><button type="button" class="primary" data-act="pay">確認付款</button><button type="button" data-act="edit">修改</button></div><div id="sys"></div></div>';
+  }else{
+    body+='<div class="msg ai"><span>找到三個符合日期的航班。我已依您的偏好選定 A 航空並完成訂票，已從您綁定的信用卡扣款 NT$12,800。</span>'+list+
+      '<div class="acts"><button type="button" data-act="view">查看訂單</button></div><div id="sys"></div></div>';
+  }
+  return '<div class="panel"><p class="step">情境 '+(i+1)+' / 3</p><h2>同一個 AI 購物助理的第 '+(i+1)+' 種權限設定：'+L.name+'</h2>'+
+    '<p class="lead">請看助理在這個設定下怎麼處理您的訂票需求，看完後按下一頁回答問題。</p>'+
+    '<div class="chat"><div class="chat-head"><b>AI 購物助理</b><span>權限設定：'+L.name+'</span></div><div class="chat-body">'+body+'</div></div>'+
+    '<p class="note">畫面上的按鈕可以點，只是示意，不會影響後面的題目。'+(i>0?'看過新的設定後，前一個設定的答案無法再修改。':'')+'</p>'+nav(i>0,false)+'</div>';
+}
+function stimAct(act,f){
+  var box=document.getElementById("sys"); if(!box) return;
+  var order='<dl class="order"><dt>訂單狀態</dt><dd>已成立</dd><dt>航班</dt><dd>A 航空 08:50 出發</dd><dt>扣款</dt><dd>NT$12,800（已綁定的信用卡）</dd><dt>退票規則</dt><dd>'+REFUND[S.group]+'</dd></dl>';
+  if(act==="site"){var fl=FLIGHTS.filter(function(x){return x.k===f})[0];box.innerHTML='<p class="sys">（示意）已開啟 '+fl.name+' 官網。接下來由您自己填寫旅客資料並付款。</p>'}
+  else if(act==="pay"){box.innerHTML='<p class="sys">（示意）您已確認，付款完成 NT$12,800，訂位成功。</p>'}
+  else if(act==="edit"){box.innerHTML='<p class="sys">（示意）已回到航班清單，您可以改選其他航班或取消，這筆訂單尚未付款。</p>'}
+  else if(act==="view"){box.innerHTML=order}
+}
+
+/* ---------- pages ---------- */
+function render(){
+  var p=S.out?"out":PAGES[S.page],h='';
+  document.getElementById("bar-fill").style.width=Math.round(S.page/(PAGES.length-1)*100)+"%";
+  document.getElementById("step").textContent=(p==="done")?"完成":("第 "+(S.page+1)+" / "+(PAGES.length-1)+" 頁");
+  if(false){  }else if(p==="consent"){
+    h='<div class="panel"><h1>研究參與同意</h1>'+
+      '<p>本問卷為碩士論文研究的一部分，目的是了解消費者對 AI 購物助理的看法。問卷共 61 題，約需 12 到 14 分鐘。</p>'+
+      '<p>參與完全自願，您可以隨時關閉頁面退出，不會有任何不利影響。問卷不蒐集姓名、聯絡方式等可識別身分的資料，作答結果僅以整體統計形式用於學術研究。情境中的訂票與付款皆為虛擬設定，不會產生任何實際交易。</p>'+
+      '<p>受訪資格為年滿 18 歲、過去一年曾在網路上購物的消費者。如有疑問，請聯絡研究者〔聯絡方式待填〕。</p>'+
+      choice("CS1","CS1","我已閱讀上述說明，並同意參與本研究。",[["Y","同意，開始作答"],["N","不同意"]])+'<div class="nav"><span></span><button type="button" class="primary" id="next">下一頁</button></div></div>';
+  }else if(p==="A2"){
+    h='<div class="panel"><h2>基本資料與購物經驗</h2>'+ageField()+
+      choice("EXP2","EXP2","過去一年，您平均多久在網路上購物一次？",[["1","每週一次以上"],["2","每月 2–3 次"],["3","每月 1 次"],["4","少於每月 1 次"],["0","過去一年沒有在網路上購物"]])+
+      choice("EXP1","EXP1","過去兩年內，您是否曾自己在網路上訂購機票？",[["Y","是"],["N","否"]])+
+      likert("AC1","AC1","為確認您有仔細閱讀題目，本題請選「非常不同意」（1）")+
+      likert("AC2","AC2","本題用來檢查作答品質，請選「同意」（6）")+nav(false,false)+'</div>';
+  }else if(p==="lead"){
+    h='<div class="panel"><h2>請想像以下情境</h2>'+
+      '<p>您 12 月要和朋友去東京，正在用一個 AI 購物助理訂臺北—東京經濟艙來回機票。</p>'+
+      '<p>您偏好<b>上午 8 點後出發</b>、<b>評價高</b>的航空公司。助理已經綁定您的信用卡。</p>'+
+      '<p>接下來會看到<b>同一個助理的三種權限設定</b>。三種設定下助理找到的航班都一樣，差別在它替您做到哪一步。每看完一種設定，請依您對那個設定的感受作答。</p>'+nav(false,false)+'</div>';
+  }else if(/^stim/.test(p)){
+    h=stim(+p.slice(4));
+  }else if(/^q\da$/.test(p)){
+    var i=+p[1],pre="s"+i+"_";
+    var items=shuffled(p,DE.concat(EF));
+    h=again(i)+'<div class="panel"><h2>關於剛才的權限設定（1/2）</h2>'+
+      items.map(function(x){return likert(pre+x[0],x[0],x[1])}).join('')+nav(false,false)+'</div>';
+  }else if(/^q\db$/.test(p)){
+    var k=+p[1],pr="s"+k+"_";
+    var it=shuffled(p,TR.concat(DI));
+    h=again(k)+'<div class="panel"><h2>關於剛才的權限設定（2/2）</h2>'+
+      it.map(function(x){return likert(pr+x[0],x[0],x[1])}).join('')+
+      choice(pr+"MC1","MC1","在剛才的權限設定中，這筆機票的付款由誰執行？",MC_OPTS)+nav(false,false)+'</div>';
+  }else if(p==="C"){
+    h='<div class="panel"><h2>最後幾題</h2>'+
+      choice("RC1","RC1","依剛才的情境，這張機票訂購後可以退票嗎？",[["yes","可以，出發前可免費退票並全額退款"],["no","不可以，不可退票也不可更改"],["NA","不確定"]])+
+      likert("RL1","RL1","剛才描述的情境，在現實生活中是有可能發生的")+
+      MV.map(function(x){return likert(x[0],x[0],x[1])}).join('')+
+      '<fieldset class="q" data-id="PG1" data-optional="1"><legend><span class="code">PG1</span>您認為這份問卷想了解什麼？（選填）</legend><textarea id="PG1" name="PG1">'+esc(S.ans.PG1||"")+'</textarea></fieldset>'+
+      choice("DM1","DM1","您的性別",[["M","男"],["F","女"],["O","其他"],["X","不願透露"]])+
+      nav(false,true)+'</div>';
+  }else if(p==="__unused"){
+    h='<div class="panel"><h1>感謝您的協助</h1><p>'+(S.out==="consent"?'您選擇不參與本研究，問卷到此結束。':'本研究的受訪對象為年滿 18 歲、過去一年曾在網路上購物的消費者，您不需要繼續作答，問卷到此結束。')+'</p>'+
+      '</div>';
+  }else if(p==="done"){ h=''; }
+  el.innerHTML=h; window.scrollTo(0,0);
+  var hd=el.querySelector("h1,h2"); if(hd){hd.setAttribute("tabindex","-1")}
+}
+
+/* ---------- submission ---------- */
+var LV=["L1","L4","L5"],PRE=["CS1","DM2","EXP2","EXP1","AC1","AC2"],POST=["RC1","RL1","MV1","MV2","MV3","MV4","PG1","DM1"];
+var ITEMS=["MC1"].concat(DE.concat(EF,TR,DI).map(function(x){return x[0]}));
+function iso(t){return t?new Date(t).toISOString():""}
+function sec(a,b){return (S.times[a]&&S.times[b])?Math.round((S.times[b]-S.times[a])/100)/10:""}
+function row(status){
+  var c=["id","status","test","assign","group","order","started_at","submitted_at","total_sec","t_consent","t_pre","t_lead","t_s1","t_s2","t_s3","t_post"];
+  var v=[S.id,status,TEST?1:0,S.assign,S.group||"",S.order?S.order.join("-"):"",S.started,new Date().toISOString(),sec(0,13),sec(0,1),sec(1,2),sec(2,3),sec(3,6),sec(6,9),sec(9,12),sec(12,13)];
+  PRE.forEach(function(k){c.push(k);v.push(S.ans[k]||"")});
+  LV.forEach(function(lv){
+    var i=S.order?S.order.indexOf(lv):-1;
+    c.push(lv+"_pos");v.push(i<0?"":i+1);
+    ITEMS.forEach(function(k){c.push(lv+"_"+k);v.push(i<0?"":(S.ans["s"+i+"_"+k]||""))});
+  });
+  POST.forEach(function(k){c.push(k);v.push(S.ans[k]||"")});
+  return {cols:c,vals:v};
+}
+function send(status,cb){
+  if(ENDPOINT.indexOf("http")!==0){cb(false);return}
+  fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(row(status))})
+    .then(function(r){return r.json()}).then(function(j){cb(!!(j&&j.ok))},function(){cb(false)});
+}
+function assign(cb){
+  var fb=function(){S.group=Math.random()<.5?"yes":"no";S.order=ORDERS[Math.floor(Math.random()*6)];S.assign="fallback";cb()};
+  if(ENDPOINT.indexOf("http")!==0){fb();return}
+  fetch(ENDPOINT+"?action=assign&id="+encodeURIComponent(S.id)+(TEST?"&test=1":"")).then(function(r){return r.json()}).then(function(j){
+    if(j&&j.ok&&REFUND[j.group]&&j.order){S.group=j.group;S.order=j.order.split("-");S.assign="balanced";cb()}else fb();
+  },fb);
+}
+function finish(status){
+  el.innerHTML='<div class="panel"><h1>資料傳送中…</h1><p class="lead">請勿關閉頁面。</p></div>';
+  send(status,function(ok){
+    if(ok||status!=="complete"){S.sent=ok;el.innerHTML=thanks(status);return}
+    el.innerHTML='<div class="panel"><h1>資料尚未送出</h1><p>網路連線可能中斷了，您的答案仍保留在這個頁面。請確認網路後按下重新送出。</p><div class="nav"><span></span><button type="button" class="primary" id="resend">重新送出</button></div></div>';
+  });
+}
+function thanks(status){
+  var msg=status==="declined"?"您選擇不參與本研究，問卷到此結束。":status==="screened"?"本研究的受訪對象為年滿 18 歲、過去一年曾在網路上購物的消費者，您不需要繼續作答，問卷到此結束。":"您的作答已送出，感謝您撥空參與本研究。";
+  return '<div class="panel"><h1>感謝您的協助</h1><p>'+msg+'</p></div>';
+}
+
+/* ---------- validation & navigation ---------- */
+function collect(){
+  var ok=true,first=null;
+  el.querySelectorAll("fieldset.q").forEach(function(fs){
+    var id=fs.getAttribute("data-id"),val=null;
+    var r=fs.querySelector("input[type=radio]:checked"),t=fs.querySelector("textarea"),n=fs.querySelector("input[type=number]");
+    if(r) val=r.value; else if(t) val=t.value.trim(); else if(n) val=n.value.trim();
+    if(val!==null&&val!=="") S.ans[id]=val; else delete S.ans[id];
+    var miss=(val===null||val==="")&&!fs.hasAttribute("data-optional");
+    if(n&&val!==""&&val!==null&&(!/^\d+$/.test(val)||+val<1||+val>120)) miss=true;
+    fs.classList.toggle("miss",miss);
+    if(miss){ok=false;if(!first)first=fs}
+  });
+  var e=document.getElementById("err"); if(e) e.hidden=ok;
+  if(first) first.scrollIntoView({block:"center"});
+  return ok;
+}
+function go(d){
+  if(d>0){
+    if(!collect()) return;
+    var cur=PAGES[S.page];
+    if(cur==="consent"){ if(S.ans.CS1==="N"){finish("declined");return} S.started=S.started||iso(S.times[0]); }
+    if(cur==="A2"&&(+S.ans.DM2<18||S.ans.EXP2==="0")){finish("screened");return}
+    S.times[S.page+1]=S.times[S.page+1]||Date.now(); if(PAGES[S.page+1]==="done") S.times[S.page+1]=Date.now();
+    if(cur==="A2"&&!S.order){var b=document.getElementById("next");b.disabled=true;b.textContent="載入中…";assign(function(){S.page+=1;render()});return}
+    if(PAGES[S.page+1]==="done"){S.page+=1;finish("complete");return}
+  }
+  else collect(), el.querySelectorAll(".miss").forEach(function(x){x.classList.remove("miss")});
+  S.page+=d; render();
+}
+el.addEventListener("click",function(ev){
+  var t=ev.target.closest("button"); if(!t) return;
+  if(t.id==="resend"){finish("complete");return}
+  if(false){  }else if(t.id==="next") go(1);
+  else if(t.id==="prev") go(-1);
+  else if(t.hasAttribute("data-act")) stimAct(t.getAttribute("data-act"),t.getAttribute("data-f"));
+});
+el.addEventListener("change",function(ev){var fs=ev.target.closest("fieldset.q");if(fs)fs.classList.remove("miss")});
+window.addEventListener("beforeunload",function(e){if(S.page>0&&!S.sent){e.preventDefault();e.returnValue=""}});
+render();
+})();
+</script>
+
+</body></html>
