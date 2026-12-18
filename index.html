@@ -64,6 +64,14 @@ button{font:inherit;cursor:pointer;border-radius:8px;padding:10px 20px;border:1p
 button.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);font-weight:700}
 button:disabled{opacity:.5;cursor:default}
 .err{color:var(--bad);font-size:14px}
+.req{color:var(--bad);font-weight:700;margin-left:4px}
+.opt-tag{font-size:13px;color:var(--muted);font-weight:400;margin-left:6px}
+.req-note{font-size:13px;color:var(--muted)}
+.req-note .req{margin-left:0;margin-right:2px}
+.fmsg{clear:both;display:block;font-size:13px;color:var(--bad);margin-top:6px}
+.fmsg:empty{display:none}
+.age-row{clear:both;display:flex;align-items:center;gap:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* scenario mock */
 .chat{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
 .chat-head{background:var(--brand);color:var(--brand-ink);padding:12px 16px;display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:baseline}
@@ -142,21 +150,23 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp
 function shuffled(key,arr){ if(!S.shuf[key]){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}S.shuf[key]=a} return S.shuf[key] }
 
 /* ---------- question renderers ---------- */
+var REQ='<span class="req" aria-hidden="true">*</span><span class="sr">（必填）</span>';
+var REQ_NOTE='<p class="req-note"><span class="req" aria-hidden="true">*</span>為必填題</p>';
 function likert(id,code,text){
-  var h='<fieldset class="q" data-id="'+id+'"><legend><span class="code">'+code+'</span>'+esc(text)+'</legend><div class="scale">';
+  var h='<fieldset class="q" data-id="'+id+'"><legend><span class="code">'+code+'</span>'+esc(text)+REQ+'</legend><div class="scale" role="radiogroup" aria-required="true">';
   for(var v=1;v<=7;v++){h+='<label for="'+id+'_'+v+'"><input type="radio" id="'+id+'_'+v+'" name="'+id+'" value="'+v+'"'+(S.ans[id]==v?' checked':'')+'>'+v+'</label>'}
   return h+'</div><div class="anchors"><span>非常不同意</span><span>非常同意</span></div></fieldset>';
 }
 function choice(id,code,text,opts){
-  var h='<fieldset class="q" data-id="'+id+'"><legend><span class="code">'+code+'</span>'+esc(text)+'</legend><div class="opts">';
+  var h='<fieldset class="q" data-id="'+id+'"><legend><span class="code">'+code+'</span>'+esc(text)+REQ+'</legend><div class="opts" role="radiogroup" aria-required="true">';
   opts.forEach(function(o,i){h+='<label for="'+id+'_'+i+'"><input type="radio" id="'+id+'_'+i+'" name="'+id+'" value="'+o[0]+'"'+(S.ans[id]===o[0]?' checked':'')+'><span>'+esc(o[1])+'</span></label>'});
   return h+'</div></fieldset>';
 }
 function ageField(){
-  return '<fieldset class="q" data-id="DM2"><legend><span class="code">DM2</span>您的年齡（足歲）</legend><input type="number" id="DM2" name="DM2" min="1" max="120" inputmode="numeric" value="'+esc(S.ans.DM2||"")+'" style="max-width:140px"></fieldset>';
+  return '<fieldset class="q" data-id="DM2"><legend><label for="DM2"><span class="code">DM2</span>您的年齡（足歲）'+REQ+'</label></legend><div class="age-row"><input type="number" id="DM2" name="DM2" min="1" max="120" step="1" inputmode="numeric" required aria-required="true" aria-describedby="DM2_msg" value="'+esc(S.ans.DM2||"")+'" style="max-width:120px"><span>歲</span></div><span class="fmsg" id="DM2_msg" aria-live="polite"></span></fieldset>';
 }
 function nav(first,last){
-  return '<p class="err" id="err" role="alert" hidden>還有題目沒有作答，已用紅色標出。</p><div class="nav">'+
+  return '<p class="err" id="err" role="alert" hidden></p><div class="nav">'+
     (first?'<span></span>':'<button type="button" id="prev">上一頁</button>')+
     '<button type="button" class="primary" id="next">'+(last?'送出':'下一頁')+'</button></div>';
 }
@@ -207,9 +217,9 @@ function render(){
       '<p>本問卷為碩士論文研究的一部分，目的是了解消費者對 AI 購物助理的看法。問卷共 61 題，約需 12 到 14 分鐘。</p>'+
       '<p>參與完全自願，您可以隨時關閉頁面退出，不會有任何不利影響。問卷不蒐集姓名、聯絡方式等可識別身分的資料，作答結果僅以整體統計形式用於學術研究。情境中的訂票與付款皆為虛擬設定，不會產生任何實際交易。</p>'+
       '<p>受訪資格為年滿 18 歲、過去一年曾在網路上購物的消費者。如有疑問，請聯絡研究者〔聯絡方式待填〕。</p>'+
-      choice("CS1","CS1","我已閱讀上述說明，並同意參與本研究。",[["Y","同意，開始作答"],["N","不同意"]])+'<div class="nav"><span></span><button type="button" class="primary" id="next">下一頁</button></div></div>';
+      REQ_NOTE+choice("CS1","CS1","我已閱讀上述說明，並同意參與本研究。",[["Y","同意，開始作答"],["N","不同意"]])+nav(true,false)+'</div>';
   }else if(p==="A2"){
-    h='<div class="panel"><h2>基本資料與購物經驗</h2>'+ageField()+
+    h='<div class="panel"><h2>基本資料與購物經驗</h2>'+REQ_NOTE+ageField()+
       choice("EXP2","EXP2","過去一年，您平均多久在網路上購物一次？",[["1","每週一次以上"],["2","每月 2–3 次"],["3","每月 1 次"],["4","少於每月 1 次"],["0","過去一年沒有在網路上購物"]])+
       choice("EXP1","EXP1","過去兩年內，您是否曾自己在網路上訂購機票？",[["Y","是"],["N","否"]])+
       likert("AC1","AC1","為確認您有仔細閱讀題目，本題請選「非常不同意」（1）")+
@@ -224,20 +234,20 @@ function render(){
   }else if(/^q\da$/.test(p)){
     var i=+p[1],pre="s"+i+"_";
     var items=shuffled(p,DE.concat(EF));
-    h=again(i)+'<div class="panel"><h2>關於剛才的權限設定（1/2）</h2>'+
+    h=again(i)+'<div class="panel"><h2>關於剛才的權限設定（1/2）</h2>'+REQ_NOTE+
       items.map(function(x){return likert(pre+x[0],x[0],x[1])}).join('')+nav(false,false)+'</div>';
   }else if(/^q\db$/.test(p)){
     var k=+p[1],pr="s"+k+"_";
     var it=shuffled(p,TR.concat(DI));
-    h=again(k)+'<div class="panel"><h2>關於剛才的權限設定（2/2）</h2>'+
+    h=again(k)+'<div class="panel"><h2>關於剛才的權限設定（2/2）</h2>'+REQ_NOTE+
       it.map(function(x){return likert(pr+x[0],x[0],x[1])}).join('')+
       choice(pr+"MC1","MC1","在剛才的權限設定中，這筆機票的付款由誰執行？",MC_OPTS)+nav(false,false)+'</div>';
   }else if(p==="C"){
-    h='<div class="panel"><h2>最後幾題</h2>'+
+    h='<div class="panel"><h2>最後幾題</h2>'+REQ_NOTE+
       choice("RC1","RC1","依剛才的情境，這張機票訂購後可以退票嗎？",[["yes","可以，出發前可免費退票並全額退款"],["no","不可以，不可退票也不可更改"],["NA","不確定"]])+
       likert("RL1","RL1","剛才描述的情境，在現實生活中是有可能發生的")+
       MV.map(function(x){return likert(x[0],x[0],x[1])}).join('')+
-      '<fieldset class="q" data-id="PG1" data-optional="1"><legend><span class="code">PG1</span>您認為這份問卷想了解什麼？（選填）</legend><textarea id="PG1" name="PG1">'+esc(S.ans.PG1||"")+'</textarea></fieldset>'+
+      '<fieldset class="q" data-id="PG1" data-optional="1"><legend><label for="PG1"><span class="code">PG1</span>您認為這份問卷想了解什麼？<span class="opt-tag">（選填）</span></label></legend><textarea id="PG1" name="PG1">'+esc(S.ans.PG1||"")+'</textarea></fieldset>'+
       choice("DM1","DM1","您的性別",[["M","男"],["F","女"],["O","其他"],["X","不願透露"]])+
       nav(false,true)+'</div>';
   }else if(p==="__unused"){
@@ -277,10 +287,15 @@ function assign(cb){
     if(j&&j.ok&&REFUND[j.group]&&j.order){S.group=j.group;S.order=j.order.split("-");S.assign="balanced";cb()}else fb();
   },fb);
 }
+function ended(){
+  S.ended=true;
+  document.getElementById("bar-fill").style.width="100%";
+  document.getElementById("step").textContent="完成";
+}
 function finish(status){
   el.innerHTML='<div class="panel"><h1>資料傳送中…</h1><p class="lead">請勿關閉頁面。</p></div>';
   send(status,function(ok){
-    if(ok||status!=="complete"){S.sent=ok;el.innerHTML=thanks(status);return}
+    if(ok||status!=="complete"){S.sent=ok;ended();el.innerHTML=thanks(status);window.scrollTo(0,0);return}
     el.innerHTML='<div class="panel"><h1>資料尚未送出</h1><p>網路連線可能中斷了，您的答案仍保留在這個頁面。請確認網路後按下重新送出。</p><div class="nav"><span></span><button type="button" class="primary" id="resend">重新送出</button></div></div>';
   });
 }
@@ -291,19 +306,39 @@ function thanks(status){
 
 /* ---------- validation & navigation ---------- */
 function collect(){
-  var ok=true,first=null;
+  var ok=true,first=null,missing=0,badAge=false;
   el.querySelectorAll("fieldset.q").forEach(function(fs){
     var id=fs.getAttribute("data-id"),val=null;
     var r=fs.querySelector("input[type=radio]:checked"),t=fs.querySelector("textarea"),n=fs.querySelector("input[type=number]");
     if(r) val=r.value; else if(t) val=t.value.trim(); else if(n) val=n.value.trim();
     if(val!==null&&val!=="") S.ans[id]=val; else delete S.ans[id];
-    var miss=(val===null||val==="")&&!fs.hasAttribute("data-optional");
-    if(n&&val!==""&&val!==null&&(!/^\d+$/.test(val)||+val<1||+val>120)) miss=true;
+    var empty=(val===null||val==="")&&!fs.hasAttribute("data-optional");
+    var invalid=false;
+    if(n){
+      var m=document.getElementById(n.id+"_msg");
+      if(n.validity&&n.validity.badInput){empty=false;invalid=true}
+      else if(!empty&&(!/^\d+$/.test(val)||+val<1||+val>120)) invalid=true;
+      if(m) m.textContent=empty?"請填寫年齡。":invalid?"請填寫 1 到 120 之間的整數。":"";
+      n.setAttribute("aria-invalid",(empty||invalid)?"true":"false");
+      if(invalid){badAge=true;delete S.ans[id]}
+    }
+    var miss=empty||invalid;
+    if(empty) missing++;
     fs.classList.toggle("miss",miss);
     if(miss){ok=false;if(!first)first=fs}
   });
-  var e=document.getElementById("err"); if(e) e.hidden=ok;
-  if(first) first.scrollIntoView({block:"center"});
+  var e=document.getElementById("err");
+  if(e){
+    var parts=[];
+    if(missing) parts.push("還有 "+missing+" 題必填題沒有作答");
+    if(badAge) parts.push("年齡格式不正確");
+    e.textContent=parts.join("，")+(parts.length?"，已用紅色標出。":"");
+    e.hidden=ok;
+  }
+  if(first){
+    first.scrollIntoView({block:"center"});
+    var f=first.querySelector("input,textarea"); if(f) f.focus({preventScroll:true});
+  }
   return ok;
 }
 function go(d){
@@ -316,7 +351,7 @@ function go(d){
     if(cur==="A2"&&!S.order){var b=document.getElementById("next");b.disabled=true;b.textContent="載入中…";assign(function(){S.page+=1;render()});return}
     if(PAGES[S.page+1]==="done"){S.page+=1;finish("complete");return}
   }
-  else collect(), el.querySelectorAll(".miss").forEach(function(x){x.classList.remove("miss")});
+  else{collect();el.querySelectorAll(".miss").forEach(function(x){x.classList.remove("miss")})}
   S.page+=d; render();
 }
 el.addEventListener("click",function(ev){
@@ -326,8 +361,14 @@ el.addEventListener("click",function(ev){
   else if(t.id==="prev") go(-1);
   else if(t.hasAttribute("data-act")) stimAct(t.getAttribute("data-act"),t.getAttribute("data-f"));
 });
-el.addEventListener("change",function(ev){var fs=ev.target.closest("fieldset.q");if(fs)fs.classList.remove("miss")});
-window.addEventListener("beforeunload",function(e){if(S.page>0&&!S.sent){e.preventDefault();e.returnValue=""}});
+el.addEventListener("change",function(ev){
+  var fs=ev.target.closest("fieldset.q"); if(!fs) return;
+  fs.classList.remove("miss");
+  var m=fs.querySelector(".fmsg"); if(m) m.textContent="";
+  if(ev.target.type==="number") ev.target.setAttribute("aria-invalid","false");
+  var e=document.getElementById("err"); if(e&&!el.querySelector(".miss")) e.hidden=true;
+});
+window.addEventListener("beforeunload",function(e){if(S.page>0&&!S.sent&&!S.ended){e.preventDefault();e.returnValue=""}});
 render();
 })();
 </script>
