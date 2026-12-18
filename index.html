@@ -162,8 +162,9 @@ function choice(id,code,text,opts){
   opts.forEach(function(o,i){h+='<label for="'+id+'_'+i+'"><input type="radio" id="'+id+'_'+i+'" name="'+id+'" value="'+o[0]+'"'+(S.ans[id]===o[0]?' checked':'')+'><span>'+esc(o[1])+'</span></label>'});
   return h+'</div></fieldset>';
 }
+var AGE_OPTS=[["0","未滿 18 歲"],["1","18–24 歲"],["2","25–34 歲"],["3","35–44 歲"],["4","45–54 歲"],["5","55–64 歲"],["6","65 歲以上"]];
 function ageField(){
-  return '<fieldset class="q" data-id="DM2"><legend><label for="DM2"><span class="code">DM2</span>您的年齡（足歲）'+REQ+'</label></legend><div class="age-row"><input type="number" id="DM2" name="DM2" min="1" max="120" step="1" inputmode="numeric" required aria-required="true" aria-describedby="DM2_msg" value="'+esc(S.ans.DM2||"")+'" style="max-width:120px"><span>歲</span></div><span class="fmsg" id="DM2_msg" aria-live="polite"></span></fieldset>';
+  return choice("DM2","DM2","您的年齡",AGE_OPTS);
 }
 function nav(first,last){
   return '<p class="err" id="err" role="alert" hidden></p><div class="nav">'+
@@ -346,7 +347,7 @@ function go(d){
     if(!collect()) return;
     var cur=PAGES[S.page];
     if(cur==="consent"){ if(S.ans.CS1==="N"){finish("declined");return} S.started=S.started||iso(S.times[0]); }
-    if(cur==="A2"&&(+S.ans.DM2<18||S.ans.EXP2==="0")){finish("screened");return}
+    if(cur==="A2"&&(S.ans.DM2==="0"||S.ans.EXP2==="0")){finish("screened");return}
     S.times[S.page+1]=S.times[S.page+1]||Date.now(); if(PAGES[S.page+1]==="done") S.times[S.page+1]=Date.now();
     if(cur==="A2"&&!S.order){var b=document.getElementById("next");b.disabled=true;b.textContent="載入中…";assign(function(){S.page+=1;render()});return}
     if(PAGES[S.page+1]==="done"){S.page+=1;finish("complete");return}
