@@ -149,7 +149,7 @@ var MC_OPTS=[["L1","由我自己到航空公司官網付款"],["L4","AI 備妥�
 /* ---------- state ---------- */
 var S={page:0,ans:{},group:null,order:null,times:[Date.now()],shuf:{},out:null,id:newId(),assign:"",sent:false,started:""};
 function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
-var PAGES=["consent","A2","lead","stim0","q0a","q0b","stim1","q1a","q1b","stim2","q2a","q2b","C","done"];
+var PAGES=["consent","A2","lead","stim0","q0a","q0b","q0m","stim1","q1a","q1b","q1m","stim2","q2a","q2b","q2m","C","done"];
 var el=document.getElementById("page");
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function shuffled(key,arr){ if(REVIEW) return arr; if(!S.shuf[key]){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}S.shuf[key]=a} return S.shuf[key] }
@@ -176,7 +176,7 @@ function nav(first,last){
     (first?'<span></span>':'<button type="button" id="prev">上一頁</button>')+
     '<button type="button" class="primary" id="next">'+(last?'送出':'下一頁')+'</button></div>';
 }
-function again(i){var lv=S.order[i];return '<div class="again"><p class="again-h">這一頁要評價的權限設定</p><p><b>'+LEVELS[lv].name+'。</b>'+LEVELS[lv].desc+'</p><p>退票規則：<b class="grp">'+REFUND[S.group]+'</b></p></div>'}
+function again(i){var lv=S.order[i];return '<div class="again"><p class="again-h">這一頁要評價的權限設定</p><p><b>'+LEVELS[lv].name+'</b></p><p class="note">想重看畫面，可以按「上一頁」。</p></div>'}
 
 /* ---------- scenario mock ---------- */
 function flightCard(f,opt){
@@ -193,7 +193,7 @@ function stim(i){
     body+='<div class="msg ai"><span>找到三個符合日期的航班，時間、票價與評分如下。這個設定下我只提供建議，請您自行比較後，到航空公司官網訂票並付款。</span>'+list+'<div id="sys"></div></div>';
   }else if(lv==="L4"){
     body+='<div class="msg ai"><span>找到三個符合日期的航班。我已依您的偏好選定 A 航空，訂單已備妥，是否付款？</span>'+list+
-      '<dl class="order"><dt>航班</dt><dd>A 航空 08:50 出發</dd><dt>金額</dt><dd>NT$12,800</dd><dt>付款方式</dt><dd>已綁定的信用卡</dd><dt>退票規則</dt><dd>'+REFUND[S.group]+'</dd></dl>'+
+      '<dl class="order"><dt>航班</dt><dd>A 航空 08:50 出發</dd><dt>金額</dt><dd>NT$12,800</dd><dt>付款方式</dt><dd>已綁定的信用卡</dd></dl>'+
       '<div class="acts"><button type="button" class="primary" data-act="pay">確認付款</button><button type="button" data-act="edit">修改</button></div><div id="sys"></div></div>';
   }else{
     body+='<div class="msg ai"><span>找到三個符合日期的航班。我已依您的偏好選定 A 航空並完成訂票，已從您綁定的信用卡扣款 NT$12,800。</span>'+list+
@@ -202,11 +202,11 @@ function stim(i){
   return '<div class="panel"><p class="step">情境 '+(i+1)+' / 3</p><h2>同一個 AI 購物助理的第 '+(i+1)+' 種權限設定：'+L.name+'</h2>'+
     '<p class="lead">請看助理在這個設定下怎麼處理您的訂票需求，看完後按下一頁回答問題。</p>'+
     '<div class="chat"><div class="chat-head"><b>AI 購物助理</b><span>權限設定：'+L.name+'</span></div><div class="chat-body">'+body+'</div></div>'+
-    '<p class="note">畫面上的按鈕可以點，只是示意，不會影響後面的題目。'+(i>0?'看過新的設定後，前一個設定的答案無法再修改。':'')+'</p>'+nav(i>0,false)+'</div>';
+    '<p class="note">畫面上的按鈕可以點，只是示意，不會影響後面的題目。</p>'+nav(true,false)+'</div>';
 }
 function stimAct(act,f){
   var box=document.getElementById("sys"); if(!box) return;
-  var order='<dl class="order"><dt>訂單狀態</dt><dd>已成立</dd><dt>航班</dt><dd>A 航空 08:50 出發</dd><dt>扣款</dt><dd>NT$12,800（已綁定的信用卡）</dd><dt>退票規則</dt><dd>'+REFUND[S.group]+'</dd></dl>';
+  var order='<dl class="order"><dt>訂單狀態</dt><dd>已成立</dd><dt>航班</dt><dd>A 航空 08:50 出發</dd><dt>扣款</dt><dd>NT$12,800（已綁定的信用卡）</dd></dl>';
   if(act==="site"){var fl=FLIGHTS.filter(function(x){return x.k===f})[0];box.innerHTML='<p class="sys">（示意）已開啟 '+fl.name+' 官網。接下來由您自己填寫旅客資料並付款。</p>'}
   else if(act==="pay"){box.innerHTML='<p class="sys">（示意）您已確認，付款完成 NT$12,800，訂位成功。</p>'}
   else if(act==="edit"){box.innerHTML='<p class="sys">（示意）已回到航班清單，您可以改選其他航班或取消，這筆訂單尚未付款。</p>'}
@@ -223,7 +223,7 @@ function render(){
       '<p>本問卷為碩士論文研究的一部分，目的是了解消費者對 AI 購物助理的看法。問卷共 61 題，約需 12 到 14 分鐘。</p>'+
       '<p>參與完全自願，您可以隨時關閉頁面退出，不會有任何不利影響。問卷不蒐集姓名、聯絡方式等可識別身分的資料，作答結果僅以整體統計形式用於學術研究。情境中的訂票與付款皆為虛擬設定，不會產生任何實際交易。</p>'+
       '<p>受訪資格為年滿 18 歲、過去一年曾在網路上購物的消費者。如有疑問，請聯絡研究者張芳瑜（m11409206@mail.ntust.edu.tw）。</p>'+
-      REQ_NOTE+choice("CS1","CS1","我已閱讀上述說明，並同意參與本研究。",[["Y","同意，開始作答"],["N","不同意"]])+nav(true,false)+'</div>';
+      REQ_NOTE+choice("CS1","CS1","我已年滿 18 歲、已閱讀上述說明，並同意參與本研究。",[["Y","是，開始作答"],["N","否（未滿 18 歲或不同意參與）"]])+nav(true,false)+'</div>';
   }else if(p==="A2"){
     h='<div class="panel"><h2>基本資料與購物經驗</h2>'+REQ_NOTE+ageField()+
       choice("EXP2","EXP2","過去一年，您平均多久在網路上購物一次？",[["1","每週一次以上"],["2","每月 2–3 次"],["3","每月 1 次"],["4","少於每月 1 次"],["0","過去一年沒有在網路上購物"]])+
@@ -247,7 +247,10 @@ function render(){
     var it=shuffled(p,TR.concat(DI));
     h=again(k)+'<div class="panel"><h2>關於剛才的權限設定（2/2）</h2>'+REQ_NOTE+
       it.map(function(x){return likert(pr+x[0],x[0],x[1])}).join('')+
-      choice(pr+"MC1","MC1","在剛才的權限設定中，這筆機票的付款由誰執行？",MC_OPTS)+nav(false,false)+'</div>';
+      '<p class="note">按下一頁後，就不能再回來修改這個設定的答案。</p>'+nav(false,false)+'</div>';
+  }else if(/^q\dm$/.test(p)){
+    h='<div class="panel"><h2>確認一題</h2>'+REQ_NOTE+
+      choice("s"+p[1]+"_MC1","MC1","在剛才的權限設定中，這筆機票的付款由誰執行？",MC_OPTS)+nav(true,false)+'</div>';
   }else if(p==="C"){
     h='<div class="panel"><h2>最後幾題</h2>'+REQ_NOTE+
       choice("RC1","RC1","依剛才的情境，這張機票訂購後可以退票嗎？",[["yes","可以，出發前可免費退票並全額退款"],["no","不可以，不可退票也不可更改"],["NA","不確定"]])+
@@ -255,7 +258,7 @@ function render(){
       MV.map(function(x){return likert(x[0],x[0],x[1])}).join('')+
       '<fieldset class="q" data-id="PG1" data-optional="1"><legend><label for="PG1"><span class="code">PG1</span>您認為這份問卷想了解什麼？<span class="opt-tag">（選填）</span></label></legend><textarea id="PG1" name="PG1">'+esc(S.ans.PG1||"")+'</textarea></fieldset>'+
       choice("DM1","DM1","您的性別",[["M","男"],["F","女"],["O","其他"],["X","不願透露"]])+
-      nav(false,true)+'</div>';
+      nav(true,true)+'</div>';
   }else if(p==="__unused"){
     h='<div class="panel"><h1>感謝您的協助</h1><p>'+(S.out==="consent"?'您選擇不參與本研究，問卷到此結束。':'本研究的受訪對象為年滿 18 歲、過去一年曾在網路上購物的消費者，您不需要繼續作答，問卷到此結束。')+'</p>'+
       '</div>';
@@ -272,7 +275,7 @@ function iso(t){return t?new Date(t).toISOString():""}
 function sec(a,b){return (S.times[a]&&S.times[b])?Math.round((S.times[b]-S.times[a])/100)/10:""}
 function row(status){
   var c=["id","status","test","assign","group","order","started_at","submitted_at","total_sec","t_consent","t_pre","t_lead","t_s1","t_s2","t_s3","t_post"];
-  var v=[S.id,status,TEST?1:0,S.assign,S.group||"",S.order?S.order.join("-"):"",S.started,new Date().toISOString(),sec(0,13),sec(0,1),sec(1,2),sec(2,3),sec(3,6),sec(6,9),sec(9,12),sec(12,13)];
+  var v=[S.id,status,TEST?1:0,S.assign,S.group||"",S.order?S.order.join("-"):"",S.started,new Date().toISOString(),sec(0,16),sec(0,1),sec(1,2),sec(2,3),sec(3,7),sec(7,11),sec(11,15),sec(15,16)];
   PRE.forEach(function(k){c.push(k);v.push(S.ans[k]||"")});
   LV.forEach(function(lv){
     var i=S.order?S.order.indexOf(lv):-1;
@@ -307,7 +310,7 @@ function finish(status){
   });
 }
 function thanks(status){
-  var msg=status==="declined"?"您選擇不參與本研究，問卷到此結束。":status==="screened"?"本研究的受訪對象為年滿 18 歲、過去一年曾在網路上購物的消費者，您不需要繼續作答，問卷到此結束。":"您的作答已送出，感謝您撥空參與本研究。";
+  var msg=status==="declined"?"您未滿 18 歲或選擇不參與本研究，問卷到此結束。":status==="screened"?"本研究的受訪對象為年滿 18 歲、過去一年曾在網路上購物的消費者，您不需要繼續作答，問卷到此結束。":"您的作答已送出，感謝您撥空參與本研究。";
   return '<div class="panel"><h1>感謝您的協助</h1><p>'+msg+'</p></div>';
 }
 
@@ -380,7 +383,7 @@ el.addEventListener("change",function(ev){
 if(REVIEW) (function(){
   document.body.classList.add("show-codes");
   S.group="yes";S.order=ORDERS[0];S.assign="review";S.started=iso(S.times[0]);
-  var names=["同意書","基本資料","情境說明","情境 1 畫面","情境 1 題目（1/2）","情境 1 題目（2/2）","情境 2 畫面","情境 2 題目（1/2）","情境 2 題目（2/2）","情境 3 畫面","情境 3 題目（1/2）","情境 3 題目（2/2）","最後幾題"];
+  var names=["同意書","基本資料","情境說明","情境 1 畫面","情境 1 題目（1/2）","情境 1 題目（2/2）","情境 1 付款確認題","情境 2 畫面","情境 2 題目（1/2）","情境 2 題目（2/2）","情境 2 付款確認題","情境 3 畫面","情境 3 題目（1/2）","情境 3 題目（2/2）","情境 3 付款確認題","最後幾題"];
   function sel(id,label,opts){return '<label for="'+id+'">'+label+'<select id="'+id+'">'+opts.map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>'}).join("")+'</select></label>'}
   var d=document.createElement("div");d.className="review";
   d.innerHTML='<p><b>研究者檢視模式</b>　所有題目都可以留空，題目依題號排列（正式問卷會隨機排序）。送出的資料會標記為測試，不計入分析。</p><div class="settings">'+
