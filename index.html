@@ -71,6 +71,9 @@ button:disabled{opacity:.5;cursor:default}
 .fmsg{clear:both;display:block;font-size:13px;color:var(--bad);margin-top:6px}
 .fmsg:empty{display:none}
 .age-row{clear:both;display:flex;align-items:center;gap:8px}
+.review{background:var(--warm-soft);border:1px solid var(--warm);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.review b{color:var(--warm)}
+.review .settings{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* scenario mock */
 .chat{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
@@ -122,7 +125,9 @@ td.num{text-align:right}
 "use strict";
 /* ---------- 設定：部署 Apps Script 後，把網址貼在這裡 ---------- */
 var ENDPOINT="https://script.google.com/macros/s/AKfycbxKkw_DD_JoUsAc_a_jpqwb4gmwjwajp0-wHCIu77I2LxneWutBIV5GptH-OBYEHRE6hw/exec";
-var TEST=/[?&]test=1/.test(location.search);
+/* 研究者檢視模式：網址加 ?mode=review。所有題目可留空、可跳頁，送出的資料一律標記 test=1，不佔分派名額 */
+var REVIEW=/[?&]mode=review/.test(location.search);
+var TEST=REVIEW||/[?&]test=1/.test(location.search);
 /* ---------- content ---------- */
 var FLIGHTS=[
   {k:"A",name:"A 航空",time:"08:50",price:"NT$12,800",rate:"4.7"},
@@ -147,11 +152,11 @@ function newId(){return Date.now().toString(36)+Math.random().toString(36).slice
 var PAGES=["consent","A2","lead","stim0","q0a","q0b","stim1","q1a","q1b","stim2","q2a","q2b","C","done"];
 var el=document.getElementById("page");
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function shuffled(key,arr){ if(!S.shuf[key]){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}S.shuf[key]=a} return S.shuf[key] }
+function shuffled(key,arr){ if(REVIEW) return arr; if(!S.shuf[key]){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}S.shuf[key]=a} return S.shuf[key] }
 
 /* ---------- question renderers ---------- */
-var REQ='<span class="req" aria-hidden="true">*</span><span class="sr">（必填）</span>';
-var REQ_NOTE='<p class="req-note"><span class="req" aria-hidden="true">*</span>為必填題</p>';
+var REQ=REVIEW?"":'<span class="req" aria-hidden="true">*</span><span class="sr">（必填）</span>';
+var REQ_NOTE=REVIEW?"":'<p class="req-note"><span class="req" aria-hidden="true">*</span>為必填題</p>';
 function likert(id,code,text){
   var h='<fieldset class="q" data-id="'+id+'"><legend><span class="code">'+code+'</span>'+esc(text)+REQ+'</legend><div class="scale" role="radiogroup" aria-required="true">';
   for(var v=1;v<=7;v++){h+='<label for="'+id+'_'+v+'"><input type="radio" id="'+id+'_'+v+'" name="'+id+'" value="'+v+'"'+(S.ans[id]==v?' checked':'')+'>'+v+'</label>'}
@@ -162,7 +167,7 @@ function choice(id,code,text,opts){
   opts.forEach(function(o,i){h+='<label for="'+id+'_'+i+'"><input type="radio" id="'+id+'_'+i+'" name="'+id+'" value="'+o[0]+'"'+(S.ans[id]===o[0]?' checked':'')+'><span>'+esc(o[1])+'</span></label>'});
   return h+'</div></fieldset>';
 }
-var AGE_OPTS=[["0","未滿 18 歲"],["1","18–24 歲"],["2","25–34 歲"],["3","35–44 歲"],["4","45–54 歲"],["5","55–64 歲"],["6","65 歲以上"]];
+var AGE_OPTS=[["1","18–24 歲"],["2","25–34 歲"],["3","35–44 歲"],["4","45–54 歲"],["5","55–64 歲"],["6","65 歲以上"]];
 function ageField(){
   return choice("DM2","DM2","您的年齡",AGE_OPTS);
 }
@@ -256,6 +261,7 @@ function render(){
       '</div>';
   }else if(p==="done"){ h=''; }
   el.innerHTML=h; window.scrollTo(0,0);
+  if(REVIEW){el.querySelectorAll("[aria-required]").forEach(function(x){x.removeAttribute("aria-required")});var j=document.getElementById("rv-page");if(j)j.value=String(S.page)}
   var hd=el.querySelector("h1,h2"); if(hd){hd.setAttribute("tabindex","-1")}
 }
 
@@ -308,6 +314,7 @@ function thanks(status){
 /* ---------- validation & navigation ---------- */
 function collect(){
   var ok=true,first=null,missing=0,badAge=false;
+  if(REVIEW) el.querySelectorAll("fieldset.q").forEach(function(fs){fs.setAttribute("data-optional","1")});
   el.querySelectorAll("fieldset.q").forEach(function(fs){
     var id=fs.getAttribute("data-id"),val=null;
     var r=fs.querySelector("input[type=radio]:checked"),t=fs.querySelector("textarea"),n=fs.querySelector("input[type=number]");
@@ -343,11 +350,12 @@ function collect(){
   return ok;
 }
 function go(d){
+  if(REVIEW&&S.ended) return;
   if(d>0){
     if(!collect()) return;
     var cur=PAGES[S.page];
-    if(cur==="consent"){ if(S.ans.CS1==="N"){finish("declined");return} S.started=S.started||iso(S.times[0]); }
-    if(cur==="A2"&&(S.ans.DM2==="0"||S.ans.EXP2==="0")){finish("screened");return}
+    if(cur==="consent"){ if(!REVIEW&&S.ans.CS1==="N"){finish("declined");return} S.started=S.started||iso(S.times[0]); }
+    if(cur==="A2"&&!REVIEW&&S.ans.EXP2==="0"){finish("screened");return}
     S.times[S.page+1]=S.times[S.page+1]||Date.now(); if(PAGES[S.page+1]==="done") S.times[S.page+1]=Date.now();
     if(cur==="A2"&&!S.order){var b=document.getElementById("next");b.disabled=true;b.textContent="載入中…";assign(function(){S.page+=1;render()});return}
     if(PAGES[S.page+1]==="done"){S.page+=1;finish("complete");return}
@@ -369,7 +377,26 @@ el.addEventListener("change",function(ev){
   if(ev.target.type==="number") ev.target.setAttribute("aria-invalid","false");
   var e=document.getElementById("err"); if(e&&!el.querySelector(".miss")) e.hidden=true;
 });
-window.addEventListener("beforeunload",function(e){if(S.page>0&&!S.sent&&!S.ended){e.preventDefault();e.returnValue=""}});
+if(REVIEW) (function(){
+  document.body.classList.add("show-codes");
+  S.group="yes";S.order=ORDERS[0];S.assign="review";S.started=iso(S.times[0]);
+  var names=["同意書","基本資料","情境說明","情境 1 畫面","情境 1 題目（1/2）","情境 1 題目（2/2）","情境 2 畫面","情境 2 題目（1/2）","情境 2 題目（2/2）","情境 3 畫面","情境 3 題目（1/2）","情境 3 題目（2/2）","最後幾題"];
+  function sel(id,label,opts){return '<label for="'+id+'">'+label+'<select id="'+id+'">'+opts.map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>'}).join("")+'</select></label>'}
+  var d=document.createElement("div");d.className="review";
+  d.innerHTML='<p><b>研究者檢視模式</b>　所有題目都可以留空，題目依題號排列（正式問卷會隨機排序）。送出的資料會標記為測試，不計入分析。</p><div class="settings">'+
+    sel("rv-page","跳到頁面",names.map(function(n,i){return [i,(i+1)+". "+n]}))+
+    sel("rv-group","退票組別",[["yes","可退票"],["no","不可退票"]])+
+    sel("rv-order","情境順序",ORDERS.map(function(o,i){return [i,o.join(" → ")]}))+'</div>';
+  document.querySelector(".wrap").insertBefore(d,document.querySelector(".wrap").firstChild);
+  d.addEventListener("change",function(e){
+    if(S.ended){S.ended=false;S.sent=false;S.id=newId();S.page=0} else collect();
+    if(e.target.id==="rv-group") S.group=e.target.value;
+    else if(e.target.id==="rv-order") S.order=ORDERS[+e.target.value];
+    else S.page=+e.target.value;
+    render();
+  });
+})();
+window.addEventListener("beforeunload",function(e){if(!REVIEW&&S.page>0&&!S.sent&&!S.ended){e.preventDefault();e.returnValue=""}});
 render();
 })();
 </script>
